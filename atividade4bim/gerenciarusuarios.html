@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Área do Administrador</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="estilo.css">
+  <style>
+    /* pequenas estilizações locais */
+    .btn-editar { background-color:#f4c542; color:#000; }
+    .btn-excluir { background-color:#e04e4e; color:#fff; }
+    .add-container { text-align:right; margin-top:15px; }
+    .btn-add { background:#3498db; color:#fff; padding:10px 15px; border-radius:6px; text-decoration:none;}
+    .btn-add:hover { background:#2980b9; color:#fff; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#"><img src="images/logo.png" alt="Logo" width="2048" height="643" class="d-inline-block align-text-top"></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent"></div>
+    <!-- BOTÃO SAIR -->
+    <a href="index.html" class="btn botao-sair">Sair</a>
+  </div>
+</nav>
+
+<div class="container py-4">
+
+  <!-- TÍTULO -->
+  <div class="card p-3 mb-4 shadow-sm">
+      <h4 class="mb-0">Listagem de Usuários <span class="ms-2">📋</span></h4>
+  </div>
+
+  <!-- PESQUISAR -->
+  <div class="card p-3 mb-4 shadow-sm">
+      <h5>Pesquisar</h5>
+      <label class="form-label mt-2">Nome</label>
+      <input id="filtroNome" type="text" class="form-control mb-3" placeholder="Digite um nome...">
+      <button id="btnPesquisar" class="btn btn-primary">🔍 Pesquisar</button>
+  </div>
+
+  <!-- TABELA -->
+  <div class="card p-3 shadow-sm">
+      <table class="table table-hover">
+          <thead>
+              <tr>
+                  <th>ID</th>
+                  <th>Nome</th>
+                  <th>Idade</th>
+                  <th>Email</th>
+                  <th>Ativo</th>
+                  <th>Ações</th>
+              </tr>
+          </thead>
+          <tbody id="listaUsuarios"></tbody>
+      </table>
+
+      <div class="add-container">
+          <a href="addusuario.html" class="btn-add">Adicionar Usuário</a>
+      </div>
+  </div>
+
+</div>
+
+<script>
+/* Semente inicial (vai popular localStorage na primeira visita) */
+const initialUsers = [
+  { nome: "Borth", idade: "30", email: "marcelo.borth@ifpr.edu.br", ativo: "Sim" },
+  { nome: "Emily Sales", idade: "25", email: "emily@gmail.com", ativo: "Sim" },
+  { nome: "Lucas", idade: "28", email: "lucas@gmail.com", ativo: "Sim" }
+];
+
+function carregarUsuarios(filtro = "") {
+    // se não existir, popula com os iniciais
+    let lista = JSON.parse(localStorage.getItem("usuarios"));
+    if (!lista) {
+        lista = initialUsers.slice(); // copia
+        localStorage.setItem("usuarios", JSON.stringify(lista));
+    }
+
+    // filtro simples por nome
+    if (filtro) {
+        lista = lista.filter(u => u.nome.toLowerCase().includes(filtro.toLowerCase()));
+    }
+
+    const tbody = document.getElementById("listaUsuarios");
+    tbody.innerHTML = "";
+
+    lista.forEach((user, index) => {
+        const id = index + 1;
+        const linha = document.createElement("tr");
+
+        linha.innerHTML = `
+            <td>${id}</td>
+            <td>${escapeHtml(user.nome)}</td>
+            <td>${escapeHtml(user.idade || "")}</td>
+            <td>${escapeHtml(user.email)}</td>
+            <td>${escapeHtml(user.ativo || "Sim")}</td>
+            <td>
+                <button class="btn btn-editar btn-sm me-1" onclick="editarUsuario(${index})">✏️</button>
+                <button class="btn btn-excluir btn-sm" onclick="removerUsuario(${index})">🗑️</button>
+            </td>
+        `;
+        tbody.appendChild(linha);
+    });
+}
+
+function removerUsuario(index) {
+    if (!confirm("Remover este usuário?")) return;
+    let lista = JSON.parse(localStorage.getItem("usuarios")) || [];
+    lista.splice(index, 1);
+    localStorage.setItem("usuarios", JSON.stringify(lista));
+    carregarUsuarios(document.getElementById("filtroNome").value);
+}
+
+function editarUsuario(index) {
+    window.location.href = "editarusuario.html?id=" + index;
+}
+
+/* escape básico para evitar inserir HTML */
+function escapeHtml(text) {
+    if (!text && text !== 0) return "";
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+}
+
+/* pesquisa */
+document.getElementById("btnPesquisar").addEventListener("click", function() {
+    const filtro = document.getElementById("filtroNome").value;
+    carregarUsuarios(filtro);
+});
+
+/* carregar ao abrir a página */
+carregarUsuarios();
+</script>
+
+</body>
+</html>
